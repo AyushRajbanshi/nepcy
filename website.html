@@ -1,0 +1,448 @@
+[index.html](https://github.com/user-attachments/files/36161884/index.html)
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEPCY - Nepal Cybersecurity URL Scanner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .bg-dot-grid {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .ripple-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .ripple-btn:active {
+      transform: scale(0.96);
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      background: rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#060B14] text-white font-sans relative overflow-x-hidden flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Background Grid & Glows -->
+  <div class="fixed inset-0 bg-dot-grid pointer-events-none z-0"></div>
+  <div class="fixed -top-40 left-1/2 -translate-x-1/2 w-[760px] h-[380px] rounded-full bg-emerald-500/10 blur-[130px] pointer-events-none z-0"></div>
+  <div class="fixed bottom-0 right-0 w-[420px] h-[320px] rounded-full bg-cyan-500/10 blur-[130px] pointer-events-none z-0"></div>
+
+  <!-- Navbar -->
+  <header class="relative z-10 w-full border-b border-white/[0.06] bg-[#060B14]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V7l7-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.8 1.8 3.4-3.6" />
+          </svg>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-white">nepcy</span>
+      </a>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        CSV Registry + MySQL Active
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-16 flex flex-col items-center">
+
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs text-slate-300 mb-5">
+      <span>Cybersecurity-URL Scanner</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-center leading-tight bg-gradient-to-r from-white via-emerald-200 to-cyan-300 bg-clip-text text-transparent">
+      Verify suspicious links before you click.
+    </h1>
+
+    <p class="mt-3 text-sm sm:text-base text-slate-400 text-center max-w-xl">
+      Check any website URL gainst trusted CSV registry.
+    </p>
+
+    <!-- Search Form -->
+    <form id="scanForm" method="POST" action="/" class="w-full mt-8">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-2 rounded-2xl bg-white/[0.04] border border-white/10 focus-within:border-emerald-400/60 focus-within:ring-2 focus-within:ring-emerald-500/20 backdrop-blur-xl transition-all">
+        <input
+          id="urlInput"
+          type="text"
+          name="url"
+          placeholder="Enter Website URL (e.g. wikipedia.org or https://reddit.com)"
+          required
+          class="flex-1 bg-transparent px-4 py-3 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="ripple-btn px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm tracking-wide shadow-lg shadow-emerald-500/20 cursor-pointer shrink-0"
+        >
+          SCAN WEBSITE
+        </button>
+      </div>
+    </form>
+
+    <!-- Quick Sample Buttons -->
+    <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400">
+      <span>Try sample:</span>
+      <button type="button" onclick="quickFill('wikipedia.org')" class="ripple-btn px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 cursor-pointer">
+        wikipedia.org
+      </button>
+      <button type="button" onclick="quickFill('reddit.com')" class="ripple-btn px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 cursor-pointer">
+        reddit.com
+      </button>
+      <button type="button" onclick="quickFill('suspicious-login-verify.xyz')" class="ripple-btn px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 cursor-pointer">
+        suspicious-login-verify.xyz
+      </button>
+    </div>
+
+    <!-- Raw Jinja Data from Flask -->
+    <div id="flaskRawResult" class="hidden">{{ result }}</div>
+    <div id="flaskRawScore" class="hidden">{{ score }}</div>
+
+    <!-- Multi-Tab Result Dashboard -->
+    <section id="resultDashboard" class="hidden w-full mt-8 rounded-2xl bg-[#0B1220]/95 border border-white/10 backdrop-blur-xl overflow-hidden shadow-2xl">
+      <!-- Top Header & Accuracy Gauge -->
+      <div class="p-6 border-b border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-5">
+        <div class="text-center sm:text-left">
+          <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2 bg-slate-800 text-slate-300">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="statusLabel">SCAN VERDICT</span>
+          </div>
+          <h2 id="verdictTitle" class="text-2xl sm:text-3xl font-extrabold text-white"></h2>
+          <p id="targetText" class="mt-1 text-xs sm:text-sm font-mono text-slate-400"></p>
+        </div>
+
+        <div class="flex items-center gap-3.5 bg-white/[0.03] border border-white/10 rounded-2xl px-4 py-3 shrink-0">
+          <div class="relative w-14 h-14 flex items-center justify-center">
+            <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="23" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="none" />
+              <circle
+                id="accuracyRing"
+                cx="28"
+                cy="28"
+                r="23"
+                stroke="#10b981"
+                stroke-width="5"
+                stroke-linecap="round"
+                fill="none"
+                stroke-dasharray="144.5"
+                stroke-dashoffset="144.5"
+                style="transition: stroke-dashoffset 0.7s ease, stroke 0.3s ease;"
+              />
+            </svg>
+            <span id="accuracyPercent" class="absolute text-xs font-bold font-mono text-white">0%</span>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Trust / Risk Score</div>
+            <div id="scoreLabel" class="text-sm font-bold text-white">Score: 0</div>
+            <div id="confidenceNote" class="text-xs text-slate-400"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-6 pt-3 border-b border-white/[0.08] flex gap-2">
+        <button type="button" data-tab="overview" class="tab-btn ripple-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl bg-emerald-500/15 text-emerald-300 border-b-2 border-emerald-400 cursor-pointer">
+          Overview
+        </button>
+        <button type="button" data-tab="checks" class="tab-btn ripple-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
+          Security Checks
+        </button>
+        <button type="button" data-tab="intel" class="tab-btn ripple-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-400 hover:text-white cursor-pointer">
+          Threat Intelligence
+        </button>
+      </div>
+
+      <!-- Tab Panels -->
+      <div class="p-6">
+        <!-- Overview Tab -->
+        <div id="tab-overview" class="tab-panel active space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+              <div class="text-xs text-slate-400">Verdict</div>
+              <div id="overviewVerdict" class="mt-1 text-sm font-bold text-white"></div>
+            </div>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+              <div class="text-xs text-slate-400">CSV Registry</div>
+              <div id="overviewCsvStatus" class="mt-1 text-sm font-bold text-white"></div>
+            </div>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+              <div class="text-xs text-slate-400">MySQL Audit</div>
+              <div class="mt-1 text-sm font-bold text-emerald-400">Saved to Sql</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button id="copyReportBtn" type="button" class="ripple-btn px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white cursor-pointer">
+              Copy Scan Summary
+            </button>
+            <button id="scanAgainBtn" type="button" class="ripple-btn px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-semibold text-emerald-300 cursor-pointer">
+              Scan Another URL
+            </button>
+          </div>
+        </div>
+
+        <!-- Security Checks Tab -->
+        <div id="tab-checks" class="tab-panel space-y-3">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-semibold text-white">CSV Trusted Domain Registry</div>
+              <div id="csvCheckDesc" class="text-xs text-slate-400 mt-0.5"></div>
+            </div>
+            <span id="csvCheckBadge" class="px-2.5 py-1 rounded-md text-xs font-bold font-mono"></span>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-semibold text-white">MySQL Scan Persistence</div>
+              <div class="text-xs text-slate-400 mt-0.5">Recorded scan input and verdict into nepcy.scans table.</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PASS</span>
+          </div>
+        </div>
+
+        <!-- Threat Intelligence Tab -->
+        <div id="tab-intel" class="tab-panel space-y-3">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+            <div class="text-sm font-semibold text-white">Recommendation</div>
+            <p id="intelAdvice" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Cards -->
+    <section class="w-full mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="ripple-btn p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+        <div class="text-sm font-bold text-white">Trusted Sites</div>
+        <p class="mt-1.5 text-xs text-slate-400 leading-relaxed">Matches domains and subdomains against Safe listed CSV registry.</p>
+      </div>
+      <div class="ripple-btn p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+        <div class="text-sm font-bold text-white">Risk Scoring</div>
+        <p class="mt-1.5 text-xs text-slate-400 leading-relaxed">Flags unlisted domains immediately before users enter credentials.</p>
+      </div>
+      <div class="ripple-btn p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+        <div class="text-sm font-bold text-white">MySQL Inquiry</div>
+        <p class="mt-1.5 text-xs text-slate-400 leading-relaxed">Stores scanned URLs in the nepcy database.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 w-full border-t border-white/[0.06] py-5 text-center text-xs text-slate-500">
+    NEPCY v1.0 &bull; Developed by Ayush Rajbanshi
+  </footer>
+
+  {% raw %}
+  <script>
+    function quickFill(domain) {
+      const input = document.getElementById("urlInput");
+      if (input) {
+        input.value = domain;
+        input.focus();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      // Ripple effect on buttons
+      document.addEventListener("click", function (e) {
+        const btn = e.target.closest(".ripple-btn");
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const wave = document.createElement("span");
+        wave.className = "ripple-wave";
+        wave.style.width = size + "px";
+        wave.style.height = size + "px";
+        wave.style.left = (e.clientX - rect.left - size / 2) + "px";
+        wave.style.top = (e.clientY - rect.top - size / 2) + "px";
+        btn.appendChild(wave);
+        setTimeout(() => wave.remove(), 600);
+      });
+
+      // Tab switching
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const targetTab = btn.getAttribute("data-tab");
+          tabButtons.forEach((b) => {
+            b.classList.remove("bg-emerald-500/15", "text-emerald-300", "border-b-2", "border-emerald-400");
+            b.classList.add("text-slate-400");
+          });
+          btn.classList.add("bg-emerald-500/15", "text-emerald-300", "border-b-2", "border-emerald-400");
+          btn.classList.remove("text-slate-400");
+
+          tabPanels.forEach((panel) => {
+            panel.classList.toggle("active", panel.id === "tab-" + targetTab);
+          });
+        });
+      });
+
+      const rawResultEl = document.getElementById("flaskRawResult");
+      const rawScoreEl = document.getElementById("flaskRawScore");
+      const urlInput = document.getElementById("urlInput");
+      const dashboard = document.getElementById("resultDashboard");
+
+      const flaskResult = rawResultEl ? rawResultEl.textContent.trim() : "";
+      const flaskScore = rawScoreEl ? rawScoreEl.textContent.trim() : "0";
+
+      const hasFlaskResult =
+        flaskResult.length > 0 &&
+        !flaskResult.includes("{{ result }}") &&
+        !flaskResult.includes("{{result}}");
+
+      if (hasFlaskResult && dashboard) {
+        const upper = flaskResult.toUpperCase();
+        const isTrusted = upper.includes("TRUSTED") && !upper.includes("NOT TRUSTED");
+        const numericScore = Number(flaskScore);
+        const safeScore = Number.isNaN(numericScore) ? 0 : numericScore;
+        const accuracyVal = isTrusted ? 99 : Math.max(25, 100 - safeScore);
+
+        dashboard.classList.remove("hidden");
+
+        const statusBadge = document.getElementById("statusBadge");
+        const statusDot = document.getElementById("statusDot");
+        const verdictTitle = document.getElementById("verdictTitle");
+        const targetText = document.getElementById("targetText");
+        const accuracyRing = document.getElementById("accuracyRing");
+        const accuracyPercent = document.getElementById("accuracyPercent");
+        const scoreLabel = document.getElementById("scoreLabel");
+        const confidenceNote = document.getElementById("confidenceNote");
+        const overviewVerdict = document.getElementById("overviewVerdict");
+        const overviewCsvStatus = document.getElementById("overviewCsvStatus");
+        const csvCheckDesc = document.getElementById("csvCheckDesc");
+        const csvCheckBadge = document.getElementById("csvCheckBadge");
+        const intelAdvice = document.getElementById("intelAdvice");
+
+        const enteredUrl = urlInput ? urlInput.value.trim() : "";
+        if (targetText) {
+          targetText.textContent = enteredUrl ? "Target: " + enteredUrl : "Flask Scan Result";
+        }
+        if (verdictTitle) {
+          verdictTitle.textContent = flaskResult;
+          verdictTitle.className = "text-2xl sm:text-3xl font-extrabold " + (isTrusted ? "text-emerald-400" : "text-amber-400");
+        }
+        if (statusBadge && statusDot) {
+          if (isTrusted) {
+            statusBadge.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+            statusDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          } else {
+            statusBadge.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2 bg-amber-500/15 text-amber-300 border border-amber-500/30";
+            statusDot.className = "w-2 h-2 rounded-full bg-amber-400";
+          }
+        }
+
+        if (accuracyPercent) accuracyPercent.textContent = accuracyVal + "%";
+        if (accuracyRing) {
+          const circumference = 144.5;
+          const offset = circumference - (circumference * accuracyVal) / 100;
+          accuracyRing.style.stroke = isTrusted ? "#10b981" : "#f59e0b";
+          setTimeout(() => {
+            accuracyRing.style.strokeDashoffset = String(offset);
+          }, 60);
+        }
+        if (scoreLabel) scoreLabel.textContent = "Score: " + safeScore;
+        if (confidenceNote) {
+          confidenceNote.textContent = isTrusted ? "Verified in CSV" : "Not in CSV registry";
+        }
+
+        if (overviewVerdict) {
+          overviewVerdict.textContent = flaskResult;
+          overviewVerdict.className = "mt-1 text-sm font-bold " + (isTrusted ? "text-emerald-400" : "text-amber-400");
+        }
+        if (overviewCsvStatus) {
+          overviewCsvStatus.textContent = isTrusted ? "Matched (Safe)" : "Not Found";
+          overviewCsvStatus.className = "mt-1 text-sm font-bold " + (isTrusted ? "text-emerald-400" : "text-amber-400");
+        }
+        if (csvCheckDesc) {
+          csvCheckDesc.textContent = isTrusted
+            ? "Domain found in panda.csv/csvpanda.csv trusted list."
+            : "Domain was not found in panda.csv/csvpanda.csv.";
+        }
+        if (csvCheckBadge) {
+          csvCheckBadge.textContent = isTrusted ? "PASS" : "WARN";
+          csvCheckBadge.className = "px-2.5 py-1 rounded-md text-xs font-bold font-mono " + (
+            isTrusted
+              ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+              : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+          );
+        }
+        if (intelAdvice) {
+          intelAdvice.textContent = isTrusted
+            ? "This domain is listed as trusted in your CSV dataset. Still verify the exact URL path before entering sensitive information."
+            : "This domain is not in your trusted CSV dataset. Treat it with caution and avoid sharing passwords or payment details unless verified.";
+        }
+
+        const copyBtn = document.getElementById("copyReportBtn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            const summary = `Target: ${enteredUrl} | Result: ${flaskResult} | Score: ${safeScore}`;
+            navigator.clipboard?.writeText(summary);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy Scan Summary"), 1500);
+          });
+        }
+
+        const scanAgainBtn = document.getElementById("scanAgainBtn");
+        if (scanAgainBtn && urlInput) {
+          scanAgainBtn.addEventListener("click", function () {
+            urlInput.value = "";
+            urlInput.focus();
+          });
+        }
+      }
+    });
+  </script>
+  {% endraw %}
+</body>
+</html>
